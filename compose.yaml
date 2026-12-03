@@ -7,7 +7,7 @@ name: demo-iam
 services:
   # Donne au compte de Keycloak (uid 1000) le droit d'écrire dans le volume des journaux.
   init-volumes:
-    image: busybox:1.37
+    image: busybox:1.38
     command: ["sh", "-c", "chown -R 1000:0 /keycloak-logs"]
     volumes:
       - keycloak-logs:/keycloak-logs
