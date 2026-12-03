@@ -1,0 +1,25 @@
+# Secrets et valeurs locales
+.env
+secrets/
+*.pem
+*.key
+
+# OpenTofu : l'état et les variables contiennent des valeurs sensibles
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+*.tfplan
+crash.log
+
+# Sauvegardes et exports
+sauvegardes/
+audit/exports/
+
+# Divers
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+node_modules/

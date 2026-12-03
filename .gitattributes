@@ -1,0 +1,7 @@
+# Fins de ligne Unix pour tout le dépôt : les scripts et le Makefile s'exécutent sous Linux
+# (WSL2, conteneurs, CI), même si le dépôt est cloné depuis Windows.
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.jpg binary

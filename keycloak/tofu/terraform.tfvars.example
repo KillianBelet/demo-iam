@@ -1,0 +1,7 @@
+# Copier en terraform.tfvars (ignoré par Git) et reprendre les valeurs de .env.
+keycloak_admin_username = "admin-amorcage"
+keycloak_admin_password = "a-changer"
+mot_de_passe_initial    = "a-changer-12-caracteres-minimum"
+
+# Jalon 2 : passer à true pour exiger OTP (tous) et WebAuthn (administrateurs).
+activer_flux_mfa = false

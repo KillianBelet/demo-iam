@@ -1,0 +1,15 @@
+<!--
+  Extrait à ajouter dans la configuration du gestionnaire Wazuh (ossec.conf, section <ossec_config>).
+  Les chemins correspondent aux volumes montés par docker-compose.override.yml (voir wazuh/README.md).
+-->
+<ossec_config>
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/demo-iam/keycloak/keycloak.log</location>
+  </localfile>
+
+  <localfile>
+    <log_format>json</log_format>
+    <location>/var/log/demo-iam/vault/audit.log</location>
+  </localfile>
+</ossec_config>

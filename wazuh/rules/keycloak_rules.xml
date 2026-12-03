@@ -1,0 +1,78 @@
+<!--
+  Règles Wazuh de la démo IAM : événements Keycloak (numéros 100200 à 100299).
+  Keycloak écrit ses événements en JSON ; le texte de l'événement est dans le champ « message »,
+  par exemple : type="LOGIN_ERROR", realmId="...", clientId="...", userId="...", ipAddress="...", error="..."
+  À tester avec /var/ossec/bin/wazuh-logtest avant chaque modification.
+-->
+<group name="keycloak,authentication,">
+
+  <!-- Base : tout événement émis par l'écouteur d'événements de Keycloak. -->
+  <rule id="100200" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="loggerName">^org.keycloak.events$</field>
+    <description>Keycloak : événement</description>
+  </rule>
+
+  <!-- Connexion réussie. -->
+  <rule id="100204" level="3">
+    <if_sid>100200</if_sid>
+    <field name="message">type="LOGIN"</field>
+    <description>Keycloak : connexion réussie</description>
+    <group>authentication_success,</group>
+  </rule>
+
+  <!-- Échec de connexion. -->
+  <rule id="100201" level="5">
+    <if_sid>100200</if_sid>
+    <field name="message">type="LOGIN_ERROR"</field>
+    <description>Keycloak : échec de connexion</description>
+    <group>authentication_failed,</group>
+  </rule>
+
+  <!-- Échecs répétés : possible attaque par force brute (scénario 4, menace M1).
+       À affiner avec un décodeur qui extrait ipAddress et userId pour corréler par source. -->
+  <rule id="100202" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>100201</if_matched_sid>
+    <description>Keycloak : échecs de connexion répétés, possible force brute</description>
+    <mitre>
+      <id>T1110</id>
+    </mitre>
+    <group>authentication_failures,</group>
+  </rule>
+
+  <!-- Tentative sur un compte désactivé (scénario 3, menace M4). -->
+  <rule id="100203" level="8">
+    <if_sid>100201</if_sid>
+    <field name="message">error="user_disabled"</field>
+    <description>Keycloak : tentative de connexion sur un compte désactivé</description>
+  </rule>
+
+  <!-- Événements d'administration (royaume demo). -->
+  <rule id="100210" level="3">
+    <if_sid>100200</if_sid>
+    <field name="message">operationType=</field>
+    <description>Keycloak : action d'administration</description>
+    <group>keycloak_admin,</group>
+  </rule>
+
+  <!-- Changement d'attribution de rôles (scénario 6, menace M6). -->
+  <rule id="100212" level="8">
+    <if_sid>100210</if_sid>
+    <field name="message">ROLE_MAPPING</field>
+    <description>Keycloak : modification des rôles attribués</description>
+    <mitre>
+      <id>T1098</id>
+    </mitre>
+  </rule>
+
+  <!-- Suppression d'un second facteur (menace M11). -->
+  <rule id="100213" level="8">
+    <if_sid>100200</if_sid>
+    <field name="message">REMOVE_CREDENTIAL|REMOVE_TOTP</field>
+    <description>Keycloak : suppression d'un facteur d'authentification</description>
+    <mitre>
+      <id>T1556</id>
+    </mitre>
+  </rule>
+
+</group>

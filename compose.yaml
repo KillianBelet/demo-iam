@@ -1,0 +1,126 @@
+# Pile identités de la démo : PostgreSQL, Keycloak, Vault (et le portail à partir du jalon 1).
+# Démo locale uniquement : ports liés à 127.0.0.1, HTTP sans TLS (voir docs/menaces.md).
+# Les versions sont écrites en dur pour que Dependabot puisse les mettre à jour.
+
+name: demo-iam
+
+services:
+  # Donne au compte de Keycloak (uid 1000) le droit d'écrire dans le volume des journaux.
+  init-volumes:
+    image: busybox:1.37
+    command: ["sh", "-c", "chown -R 1000:0 /keycloak-logs"]
+    volumes:
+      - keycloak-logs:/keycloak-logs
+    restart: "no"
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: keycloak
+      POSTGRES_USER: keycloak
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?a definir dans .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U keycloak -d keycloak"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    networks: [identite]
+    restart: unless-stopped
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.2
+    # Jalon 6 : passer à "start" avec un nom d'hôte et TLS.
+    command: ["start-dev"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: keycloak
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:?a definir dans .env}
+      # Compte d'amorçage temporaire : remplacé par un compte de service au jalon 2, puis supprimé.
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KC_BOOTSTRAP_ADMIN_USERNAME:?a definir dans .env}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD:?a definir dans .env}
+      # Nom joignable à la fois par le navigateur (*.localhost = 127.0.0.1) et par les conteneurs
+      # (alias réseau ci-dessous) : l'émetteur des jetons est le même partout.
+      KC_HOSTNAME: http://keycloak.localhost:8080
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+      # Journaux : console + fichier JSON lu par Wazuh.
+      KC_LOG: console,file
+      KC_LOG_FILE: /opt/keycloak/data/log/keycloak.log
+      KC_LOG_FILE_OUTPUT: json
+      # Événements réussis en INFO (DEBUG par défaut, donc invisibles), erreurs en WARN.
+      # Vérifier la notation des options SPI dans le guide de configuration de la version utilisée.
+      KC_SPI_EVENTS_LISTENER_JBOSS_LOGGING_SUCCESS_LEVEL: info
+      KC_SPI_EVENTS_LISTENER_JBOSS_LOGGING_ERROR_LEVEL: warn
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - keycloak-logs:/opt/keycloak/data/log
+    depends_on:
+      postgres:
+        condition: service_healthy
+      init-volumes:
+        condition: service_completed_successfully
+    healthcheck:
+      # L'image ne contient pas curl : requête HTTP via /dev/tcp sur le port de gestion.
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+    networks:
+      identite:
+        aliases: [keycloak.localhost]
+    restart: unless-stopped
+
+  vault:
+    image: hashicorp/vault:2.2.2
+    command: ["server"]
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    ports:
+      - "127.0.0.1:8200:8200"
+    volumes:
+      - ./vault/config:/vault/config:ro
+      - vault-data:/vault/file
+      - vault-logs:/vault/logs
+    networks: [identite]
+    restart: unless-stopped
+
+  # Jalon 1 : portail interne (client OIDC). Décommenter une fois app/ écrit.
+  # portail:
+  #   build: ./app
+  #   environment:
+  #     OIDC_ISSUER: http://keycloak.localhost:8080/realms/demo
+  #     OIDC_CLIENT_ID: portail-interne
+  #     VAULT_ADDR: http://vault:8200
+  #     VAULT_ROLE_ID: ${PORTAIL_VAULT_ROLE_ID:-}
+  #   volumes:
+  #     - ./secrets/portail-secret-id:/run/secrets/vault-secret-id:ro
+  #   ports:
+  #     - "127.0.0.1:5000:5000"
+  #   depends_on:
+  #     keycloak:
+  #       condition: service_healthy
+  #   networks: [identite]
+  #   restart: unless-stopped
+
+volumes:
+  postgres-data:
+  vault-data:
+  # Noms fixes : ces volumes sont aussi montés par la pile Wazuh (voir wazuh/README.md).
+  keycloak-logs:
+    name: demo-iam-keycloak-logs
+  vault-logs:
+    name: demo-iam-vault-logs
+
+networks:
+  identite:

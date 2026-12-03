@@ -1,0 +1,3 @@
+compte;type;personne_ou_service;responsable;statut_rh;groupes;roles_directs;derniere_connexion;second_facteur;fin_acces;ecart_constate;decision;justification;demande_de_fusion;reviseur;date_revue
+claire.compta;personne;Claire Compta;Responsable comptabilité;présente;comptabilite;;;OTP;;;Conserver;;;;
+ci-deploiement;service;Pipeline de déploiement;Responsable technique;sans objet;;deploiements-lancement;;sans objet;;;Conserver;;;;

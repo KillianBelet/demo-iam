@@ -1,0 +1,33 @@
+name: Tâche
+description: Travail planifié (fonctionnalité, configuration, documentation, test)
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: objectif
+    attributes:
+      label: Objectif
+      description: Ce qui doit être vrai une fois la tâche terminée, et pourquoi.
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Étapes prévues
+      description: Liste courte des étapes.
+      placeholder: |
+        - [ ] ...
+        - [ ] ...
+  - type: textarea
+    id: fini
+    attributes:
+      label: Fini quand
+      description: Critère vérifiable (commande, scénario, test, capture).
+    validations:
+      required: true
+  - type: dropdown
+    id: domaine
+    attributes:
+      label: Domaine
+      options: [Préalables, Dépôt et CI, Keycloak, Portail, Vault, Wazuh, Gouvernance, Tests, Documentation, Communication]
+    validations:
+      required: true
