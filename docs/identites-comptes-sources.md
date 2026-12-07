@@ -54,8 +54,8 @@ Comptes sans identité, identités sans source ou sans propriétaire, états inc
 
 | Constat | Où | Action prévue |
 | --- | --- | --- |
-| La date de fin d'accès de `sam.presta` est le 2026-12-31 : elle n'est pas encore dépassée à la date de ce document, alors que le modèle d'accès et le scénario 3 la décrivent comme dépassée | `keycloak/tofu/utilisateurs-demo.tf`, `docs/modele-acces.md`, `docs/scenarios-demo.md` | Décider : avancer `fin_acces` à une date passée, ou rejouer le scénario après le 2026-12-31 |
-| `ines.dev` a reçu `factures-validation` en direct (anomalie préparée pour la démonstration), en plus de `deploiements-lancement` par son groupe. Cela contredit la règle « droits par groupe, jamais en direct » et la séparation des tâches | `docs/scenarios-demo.md` (scénario 3), `docs/modele-acces.md` | Retirer le rôle direct par une demande de fusion et ranger le compte rendu daté dans `audit/` |
+| La date de fin d'accès de `sam.presta` était le 2026-12-31, donc pas encore dépassée alors que le modèle d'accès et le scénario 6 la décrivent comme dépassée | `keycloak/tofu/utilisateurs-demo.tf`, `docs/modele-acces.md`, `docs/scenarios-demo.md` | Corrigé : `fin_acces` avancée au 2026-09-30 |
+| `ines.dev` n'a que le groupe `developpement` dans le code. Le scénario 6 prévoit de lui ajouter `factures-validation` à la main dans la console avant la démonstration, pour simuler une dérive. Cet écart n'existe que pendant la démonstration et n'apparaît pas dans ce document, qui décrit l'état déclaré dans le code | `docs/scenarios-demo.md` (scénario 6) | Aucune correction dans le code. Le détecter avec l'export `scripts/exporter-acces.sh` pendant la revue |
 | OpenTofu se connecte avec le compte d'administration d'amorçage du royaume `master`. Ce compte est non nominatif, et le dépôt ne nomme aucune personne qui le détient | `keycloak/tofu/providers.tf`, `docs/adr/0002-configuration-en-code-opentofu.md` | Au jalon 2, créer le compte de service `opentofu`, puis supprimer le compte d'amorçage |
 | Les rôles « Responsable technique » et « Direction générale » sont propriétaires de plusieurs identités, mais aucune personne n'est nommée pour les occuper | Ce document | Nommer un titulaire pour chaque rôle, ou rattacher les identités concernées à des personnes |
 | Le script de renouvellement n'est pas encore écrit et ne précise pas quel compte Keycloak il utilise | `scripts/renouveler-secret-oidc.sh` | Préciser ce compte au jalon 3, avec le moindre privilège |
@@ -63,3 +63,6 @@ Comptes sans identité, identités sans source ou sans propriétaire, états inc
 ## Mise à jour
 
 À refaire à chaque arrivée, départ ou changement de poste, à chaque nouveau système, et à chaque revue des accès.
+
+Ce document décrit l'état déclaré dans le code. Pour trouver les dérives, le comparer à l'export réel des comptes (`scripts/exporter-acces.sh`).
+ 
