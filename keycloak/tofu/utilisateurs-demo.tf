@@ -14,7 +14,7 @@ locals {
     }
     # Anomalie volontaire pour la revue (scénario 6) : date de fin dépassée.
     "sam.presta" = {
-      prenom = "Sam", nom = "Presta", groupes = ["prestataires"], actif = true, fin_acces = "2026-12-31"
+      prenom = "Sam", nom = "Presta", groupes = ["prestataires"], actif = true, fin_acces = "2026-09-30"
     }
     # Départ (scénario 3) : passer actif à false et retirer les groupes.
     "hugo.stagiaire" = {
