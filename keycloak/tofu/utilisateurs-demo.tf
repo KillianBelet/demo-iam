@@ -14,7 +14,7 @@ locals {
     }
     # Anomalie volontaire pour la revue (scénario 6) : date de fin dépassée.
     "sam.presta" = {
-      prenom = "Sam", nom = "Presta", groupes = ["prestataires"], actif = true, fin_acces = "2026-09-30"
+      prenom = "Sam", nom = "Presta", groupes = ["prestataires"], actif = true, fin_acces = "2026-12-31"
     }
     # Départ (scénario 3) : passer actif à false et retirer les groupes.
     "hugo.stagiaire" = {
@@ -44,9 +44,14 @@ resource "keycloak_user" "utilisateur" {
     temporary = true
   }
 
+  # Le profil doit exister avant les comptes, sinon « fin_acces » est ignoré à la création.
+  depends_on = [keycloak_realm_user_profile.demo]
+
   lifecycle {
-    # Le mot de passe est changé par l'utilisateur à la première connexion.
-    ignore_changes = [initial_password]
+    # initial_password : le mot de passe est changé par l'utilisateur à la première connexion.
+    # required_actions : avec « temporary = true », Keycloak ajoute lui-même UPDATE_PASSWORD,
+    # puis le retire quand l'utilisateur change son mot de passe. Ce n'est pas une dérive.
+    ignore_changes = [initial_password, required_actions]
   }
 }
 

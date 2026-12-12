@@ -10,6 +10,7 @@ Configuration du royaume `demo` en OpenTofu. Le royaume `master` n'est pas gér�
 | `tofu/realm.tf` | Royaume, sessions, mots de passe, OTP, WebAuthn, verrouillage, événements |
 | `tofu/roles-groupes.tf` | Rôles et groupes, attribution des rôles aux groupes |
 | `tofu/clients.tf` | Client OIDC du portail, compte de service de la CI |
+| `tofu/profil-utilisateur.tf` | Attributs acceptés sur les comptes (dont `fin_acces`, réservé aux administrateurs) |
 | `tofu/utilisateurs-demo.tf` | Comptes fictifs |
 | `tofu/authentification.tf` | Flux de connexion avec second facteur : créé dès le jalon 1, activé au jalon 2 avec `activer_flux_mfa = true` dans `terraform.tfvars` |
 | `tofu/outputs.tf` | Émetteur et identifiant du client |
