@@ -16,13 +16,8 @@ variable "activer_flux_mfa" {
   default     = false
 }
 
-variable "keycloak_admin_username" {
-  description = "Compte d'administration d'amorçage (jalon 1 uniquement)"
-  type        = string
-}
-
-variable "keycloak_admin_password" {
-  description = "Mot de passe du compte d'administration d'amorçage"
+variable "keycloak_client_secret" {
+  description = "Secret du client « opentofu » (royaume master) : le compte de service d'OpenTofu"
   type        = string
   sensitive   = true
 }

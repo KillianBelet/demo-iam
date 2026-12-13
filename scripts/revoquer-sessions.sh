@@ -1,22 +1,30 @@
 #!/usr/bin/env bash
 # Révoque toutes les sessions d'un utilisateur du royaume demo (départ, compte compromis).
 # Usage : scripts/revoquer-sessions.sh <identifiant>
-# Utilise kcadm.sh dans le conteneur Keycloak avec le compte d'amorçage (jalon 1) ;
-# à remplacer par le compte de service d'administration au jalon 2.
+# Utilise kcadm.sh dans le conteneur Keycloak avec le compte de service « opentofu » (jalon 2).
+# Le secret est lu dans KC_CLIENT_SECRET, sinon dans keycloak/tofu/terraform.tfvars ;
+# au jalon 3, il viendra de Vault.
 set -euo pipefail
 
 UTILISATEUR="${1:?Usage : $0 <identifiant>}"
 ROYAUME="${ROYAUME:-demo}"
+FICHIER_VARIABLES="keycloak/tofu/terraform.tfvars"
 
-# shellcheck disable=SC1091
-source .env
+SECRET="${KC_CLIENT_SECRET:-}"
+if [ -z "$SECRET" ] && [ -f "$FICHIER_VARIABLES" ]; then
+  SECRET=$(grep -E '^keycloak_client_secret' "$FICHIER_VARIABLES" | cut -d'"' -f2 || true)
+fi
+if [ -z "$SECRET" ]; then
+  echo "Secret du client opentofu introuvable (KC_CLIENT_SECRET ou $FICHIER_VARIABLES)." >&2
+  exit 1
+fi
 
 kcadm() {
   docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh "$@"
 }
 
 kcadm config credentials --server http://localhost:8080 --realm master \
-  --user "$KC_BOOTSTRAP_ADMIN_USERNAME" --password "$KC_BOOTSTRAP_ADMIN_PASSWORD" >/dev/null
+  --client opentofu --secret "$SECRET" >/dev/null
 
 ID=$(kcadm get users -r "$ROYAUME" -q "username=$UTILISATEUR" -q exact=true --fields id --format csv --noquotes)
 if [ -z "$ID" ]; then
