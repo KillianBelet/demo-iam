@@ -62,7 +62,7 @@ Toutes les commandes : `make help`. Procédures détaillées : [docs/exploitatio
 
 ## Avancement
 
-- [ ] Jalon 0 : dépôt, squelette, CI verte
+- [x] Jalon 0 : dépôt, squelette, CI verte
 - [ ] Jalon 1 : Keycloak et PostgreSQL, royaume en code, connexion OIDC depuis le portail
 - [ ] Jalon 2 : rôles, groupes, OTP pour tous, WebAuthn pour les administrateurs, verrouillage
 - [ ] Jalon 3 : Vault, AppRole pour le portail, rotation du secret client
