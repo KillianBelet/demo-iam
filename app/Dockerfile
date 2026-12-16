@@ -18,4 +18,4 @@ USER 10001
 EXPOSE 5000
 # Un seul processus : la clé de session tirée au hasard (sans fichier) reste cohérente.
 CMD ["gunicorn", "--bind", "0.0.0.0:5000", "--workers", "1", "--threads", "4", \
-     "--worker-tmp-dir", "/dev/shm", "portail:create_app()"]
+     "--worker-tmp-dir", "/dev/shm", "--no-control-socket", "portail:create_app()"]
