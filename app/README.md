@@ -1,10 +1,49 @@
-# Portail interne (à écrire au jalon 1)
+# Portail interne
 
 Application web minimale qui délègue la connexion à Keycloak et protège ses pages selon les rôles. Elle doit rester petite : son rôle est de rendre visibles les contrôles d'accès, pas d'être une vraie application métier.
 
 ## Choix du langage
 
-À décider au début du jalon 1 (voir [docs/plan.md](../docs/plan.md)). Options : Python avec Flask et Authlib, Node avec Express et openid-client, PHP avec Symfony. Critère : une bibliothèque OIDC certifiée ou très utilisée, sans réécrire la validation des jetons.
+Python, Flask et Authlib : voir [ADR 0005](../docs/adr/0005-langage-du-portail.md).
+
+## Structure
+
+```text
+app/
+├── Dockerfile          # multi-étapes, utilisateur non root (uid 10001)
+├── requirements.txt    # dépendances directes, versions exactes
+└── portail/
+    ├── __init__.py     # create_app() : configuration, clé secrète lue dans un fichier
+    ├── pages.py        # pages ; /sante sert au contrôle de santé du conteneur
+    └── templates/
+```
+
+`auth.py` (flux OIDC) et les pages protégées par rôle arrivent avec les tickets suivants du jalon 1.
+
+## Démarrer (jalon 1)
+
+Les secrets sont des fichiers de `secrets/` (ignoré par Git) : Vault les remplace au jalon 3. Depuis la racine du dépôt, après `make up` et l'initialisation de Keycloak :
+
+```bash
+mkdir -p secrets
+openssl rand -hex 32 > secrets/portail-secret-key   # clé de signature des sessions Flask
+
+# Secret du client portail-interne, lu dans Keycloak (après « kcadm.sh config credentials »,
+# comme dans scripts/revoquer-sessions.sh)
+ID=$(docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh get clients -r demo -q clientId=portail-interne --fields id --format csv --noquotes)
+docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh get clients/$ID/client-secret -r demo | jq -r .value > secrets/portail-client-secret
+
+docker compose up -d --build portail
+```
+
+Vérifier :
+
+```bash
+curl -s http://localhost:5000/sante        # {"status":"ok"}
+docker compose exec portail id             # uid=10001(portail) ...
+```
+
+Ne pas restreindre ces fichiers à `chmod 600` : sous Linux, le conteneur (uid 10001) ne pourrait plus les lire.
 
 ## Exigences
 
