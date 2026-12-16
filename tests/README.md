@@ -8,7 +8,7 @@ Chaque mesure de sécurité de la démo a un test qui prouve qu'elle fonctionne.
 | T2 | Page sans le rôle requis : 403 | M5 | Automatique (HTTP) | 1 |
 | T3 | URL de retour modifiée refusée par Keycloak | M8 | Automatique (HTTP) | 1 |
 | T4 | Flux implicite et authentification par mot de passe refusés pour `portail-interne` | M8 | Automatique (HTTP) | 1 |
-| T5 | Jeton expiré ou modifié refusé par le portail | M9 | Automatique | 1 |
+| T5 | Jeton expiré ou modifié refusé par le portail | M9 | Automatique (`pytest` dans `app/tests/`) | 1 |
 | T6 | Compte désactivé : connexion refusée | M4 | Manuel (scénario 3) | 2 |
 | T7 | 5 échecs : compte verrouillé | M1 | Automatique (scénario 4) | 2 |
 | T8 | Jeton de `ci-deploiement` : seulement `deploiements-lancement` | M10 | Automatique | 2 |

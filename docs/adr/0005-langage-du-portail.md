@@ -30,4 +30,5 @@ Trois contraintes guident le choix :
 - Les contrôles P2 (jeton modifié refusé) et P3 (`state` modifié refusé) reposent sur la bibliothèque ; les tests du portail doivent le confirmer.
 - Python est moins proche de mon expérience professionnelle que PHP : je dois pouvoir expliquer le code sans m'appuyer sur la bibliothèque comme sur une boîte noire.
 - Les dépendances (Flask, Authlib, `hvac`) sont à suivre avec Dependabot et le scan Trivy de la CI.
-- Le module `authlib.jose` est annoncé comme déprécié : à vérifier dans la documentation d'Authlib avant d'écrire la validation des jetons, et à noter ici si cela change le choix.
+- Le module `authlib.jose` est déprécié. Vérifié le 2026-12-16 : Authlib 1.9.11 valide les jetons avec `joserfc` et n'utilise plus `authlib.jose` dans ce chemin ; le choix ne change pas.
+- Authlib ne contrôle pas à lui seul que `aud` contient l'identifiant du client (il passe par `azp`) : le portail l'exige explicitement dans `auth.py`, avec un test.
