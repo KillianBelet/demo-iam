@@ -12,13 +12,27 @@ Python, Flask et Authlib : voir [ADR 0005](../docs/adr/0005-langage-du-portail.m
 app/
 ├── Dockerfile          # multi-étapes, utilisateur non root (uid 10001)
 ├── requirements.txt    # dépendances directes, versions exactes
-└── portail/
-    ├── __init__.py     # create_app() : configuration, clé secrète lue dans un fichier
-    ├── pages.py        # pages ; /sante sert au contrôle de santé du conteneur
-    └── templates/
+├── requirements-dev.txt  # outils de test, hors de l'image
+├── portail/
+│   ├── __init__.py     # create_app() : configuration, secrets lus dans des fichiers
+│   ├── auth.py         # /login et /auth/callback : OIDC, PKCE, state, nonce, jeton d'identité
+│   ├── pages.py        # pages ; /sante sert au contrôle de santé du conteneur
+│   └── templates/
+└── tests/              # faux Keycloak : prouve P1 à P3 sans lancer la pile
 ```
 
-`auth.py` (flux OIDC) et les pages protégées par rôle arrivent avec les tickets suivants du jalon 1.
+Les pages protégées par rôle, la page d'accueil détaillée et la déconnexion arrivent avec les tickets suivants du jalon 1.
+
+## Tests
+
+```bash
+cd app
+python -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+```
+
+Les tests jouent le rôle de Keycloak (découverte, clés publiques, échange du code) et vérifient notamment : `code_challenge_method=S256` et `code_verifier` cohérent (P1) ; `state` modifié, absent ou rejoué refusé (P3) ; jeton modifié, signé par une autre clé, sans signature (`alg: none`), expiré, avec un mauvais `nonce`, `aud` ou `iss` refusé (P2).
 
 ## Démarrer (jalon 1)
 
@@ -36,12 +50,16 @@ docker compose exec -T keycloak /opt/keycloak/bin/kcadm.sh get clients/$ID/clien
 docker compose up -d --build portail
 ```
 
+Le portail refuse de démarrer si le secret client est absent ou vide. Ce secret doit être la vraie valeur de Keycloak : avec une valeur factice, le portail démarre mais la connexion échoue à l'échange du code.
+
 Vérifier :
 
 ```bash
 curl -s http://localhost:5000/sante        # {"status":"ok"}
 docker compose exec portail id             # uid=10001(portail) ...
 ```
+
+Se connecter : fenêtre privée, <http://localhost:5000/login>, compte `claire.compta`. L'adresse doit être `localhost:5000` (pas `127.0.0.1`) : Keycloak n'accepte que `http://localhost:5000/auth/callback` comme retour.
 
 Ne pas restreindre ces fichiers à `chmod 600` : sous Linux, le conteneur (uid 10001) ne pourrait plus les lire.
 

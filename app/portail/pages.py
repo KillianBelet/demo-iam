@@ -1,11 +1,11 @@
-from flask import Blueprint, jsonify, render_template
+from flask import Blueprint, jsonify, render_template, session
 
 bp = Blueprint("pages", __name__)
 
 
 @bp.get("/")
 def accueil():
-    return render_template("index.html")
+    return render_template("index.html", utilisateur=session.get("user"))
 
 
 @bp.get("/sante")
