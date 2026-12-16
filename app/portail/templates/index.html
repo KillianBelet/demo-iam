@@ -8,7 +8,12 @@
 <body>
   <main>
     <h1>Portail interne</h1>
-    <p>Le squelette du portail fonctionne. La connexion via Keycloak arrive avec le ticket suivant.</p>
+    {% if utilisateur %}
+      <p>Connecté en tant que <strong>{{ utilisateur.preferred_username }}</strong>.</p>
+    {% else %}
+      <p>Vous n'êtes pas connecté. <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+    {% endif %}
+    <p>Page provisoire : nom, groupes, rôles et déconnexion arrivent avec les tickets suivants.</p>
   </main>
 </body>
 </html>

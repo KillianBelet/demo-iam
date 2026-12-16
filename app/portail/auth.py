@@ -79,7 +79,7 @@ def callback():
         # le jeton d'identité (P2) : signature (JWKS), iss, aud, exp, nonce.
         token = _keycloak().authorize_access_token(claims_options=_exigences_du_jeton())
     except (OAuthError, JoseError) as erreur:
-        journal.warning("Connexion refusée : %s", type(erreur).__name__)
+        journal.warning("Connexion refusée : %s (%s)", type(erreur).__name__, getattr(erreur, "error", "-"))
         abort(400)
     if "userinfo" not in token:  # pas de jeton d'identité dans la réponse
         journal.warning("Connexion refusée : jeton d'identité absent")
