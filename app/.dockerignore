@@ -4,3 +4,5 @@
 Dockerfile
 .dockerignore
 README.md
+tests/
+requirements-dev.txt
