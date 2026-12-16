@@ -95,23 +95,43 @@ services:
     networks: [identite]
     restart: unless-stopped
 
-  # Jalon 1 : portail interne (client OIDC). Décommenter une fois app/ écrit.
-  # portail:
-  #   build: ./app
-  #   environment:
-  #     OIDC_ISSUER: http://keycloak.localhost:8080/realms/demo
-  #     OIDC_CLIENT_ID: portail-interne
-  #     VAULT_ADDR: http://vault:8200
-  #     VAULT_ROLE_ID: ${PORTAIL_VAULT_ROLE_ID:-}
-  #   volumes:
-  #     - ./secrets/portail-secret-id:/run/secrets/vault-secret-id:ro
-  #   ports:
-  #     - "127.0.0.1:5000:5000"
-  #   depends_on:
-  #     keycloak:
-  #       condition: service_healthy
-  #   networks: [identite]
-  #   restart: unless-stopped
+  # Jalon 1 : portail interne (client OIDC). Les secrets sont des fichiers de secrets/ (ignoré par Git),
+  # voir app/README.md ; Vault remplace celui du client au jalon 3.
+  portail:
+    build: ./app
+    environment:
+      OIDC_ISSUER: http://keycloak.localhost:8080/realms/demo
+      OIDC_CLIENT_ID: portail-interne
+      VAULT_ADDR: http://vault:8200
+      VAULT_ROLE_ID: ${PORTAIL_VAULT_ROLE_ID:-}
+    secrets:
+      - flask-secret-key
+      - oidc-client-secret
+    ports:
+      - "127.0.0.1:5000:5000"
+    # Durcissement : système de fichiers en lecture seule, aucune capacité Linux, pas d'élévation.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      # L'image ne contient pas curl : requête HTTP avec Python.
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/sante', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      keycloak:
+        condition: service_healthy
+    networks: [identite]
+    restart: unless-stopped
 
 volumes:
   postgres-data:
@@ -124,3 +144,9 @@ volumes:
 
 networks:
   identite:
+
+secrets:
+  flask-secret-key:
+    file: ./secrets/portail-secret-key
+  oidc-client-secret:
+    file: ./secrets/portail-client-secret
