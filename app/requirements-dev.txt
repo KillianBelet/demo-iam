@@ -1,0 +1,4 @@
+# Outils de test, absents de l'image : pip install -r requirements-dev.txt
+-r requirements.txt
+pytest==9.2.0
+responses==0.26.3
