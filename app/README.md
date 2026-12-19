@@ -15,13 +15,13 @@ app/
 ├── requirements-dev.txt  # outils de test, hors de l'image
 ├── portail/
 │   ├── __init__.py     # create_app() : configuration, secrets lus dans des fichiers
-│   ├── auth.py         # /login et /auth/callback : OIDC, PKCE, state, nonce, jeton d'identité
+│   ├── auth.py         # /login, /auth/callback, /logout : OIDC, PKCE, state, nonce, jeton d'identité
 │   ├── pages.py        # pages ; /sante sert au contrôle de santé du conteneur
 │   └── templates/
 └── tests/              # faux Keycloak : prouve P1 à P3 sans lancer la pile
 ```
 
-Les pages protégées par rôle, la page d'accueil détaillée et la déconnexion arrivent avec les tickets suivants du jalon 1.
+Les pages protégées par rôle arrivent avec les tickets suivants du jalon 1.
 
 ## Tests
 

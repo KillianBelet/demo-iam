@@ -16,7 +16,7 @@
 <body>
   <main>
     <h1>Portail interne</h1>
-    <p>Connecté en tant que <strong>{{ identifiant }}</strong>.</p>
+    <p>Connecté en tant que <strong>{{ identifiant }}</strong>. <a href="{{ url_for('auth.logout') }}">Se déconnecter</a></p>
 
     <h2>Qui êtes-vous pour le portail ?</h2>
     <dl>
