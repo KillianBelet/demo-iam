@@ -1,15 +1,17 @@
-"""Connexion OIDC : flux « code d'autorisation » avec PKCE (exigences P1 à P3).
+"""Connexion et déconnexion OIDC : flux « code d'autorisation » avec PKCE (exigences P1 à P3 et P6).
 
 Authlib fait le travail de protocole ; ce module le configure et décide quoi faire d'un refus.
 Ne jamais décoder un jeton « à la main » : toutes les vérifications sont dans authorize_access_token().
 """
 import logging
 from pathlib import Path
+from urllib.parse import urlencode
 
 from authlib.integrations.base_client.errors import OAuthError
 from authlib.integrations.flask_client import OAuth
 from flask import Blueprint, abort, current_app, redirect, session, url_for
 from joserfc.errors import JoseError
+from requests import RequestException
 
 bp = Blueprint("auth", __name__)
 journal = logging.getLogger(__name__)
@@ -91,3 +93,35 @@ def callback():
     session["user"] = dict(token["userinfo"])
     session["id_token"] = token["id_token"]  # sert d'id_token_hint à la déconnexion (P6)
     return redirect(url_for("pages.accueil"))
+
+
+@bp.get("/logout")
+def logout():
+    """Déconnexion (P6) : ferme la session du portail, puis celle de Keycloak.
+
+    Fermer seulement la session du portail ne suffit pas : le clic suivant sur « Se connecter »
+    rouvrirait une session sans mot de passe, grâce au cookie de Keycloak.
+    id_token_hint désigne la session Keycloak à fermer ; post_logout_redirect_uri (déclarée
+    dans clients.tf) ramène l'utilisateur sur le portail. Le jeton n'est jamais journalisé.
+    """
+    id_token = session.get("id_token")
+    # D'abord : même si Keycloak ne répond pas, la session locale est déjà fermée.
+    session.clear()
+    try:
+        metadonnees = _keycloak().load_server_metadata()
+    except (OAuthError, RequestException) as erreur:
+        journal.warning("Déconnexion : métadonnées de Keycloak indisponibles (%s)", type(erreur).__name__)
+        abort(502)
+    fin_de_session = metadonnees.get("end_session_endpoint")
+    if not fin_de_session:
+        journal.warning("Déconnexion : Keycloak n'annonce pas d'end_session_endpoint")
+        abort(502)
+
+    parametres = {
+        # Sans id_token_hint, Keycloak accepte client_id pour valider l'adresse de retour.
+        "client_id": current_app.config["OIDC_CLIENT_ID"],
+        "post_logout_redirect_uri": url_for("pages.accueil", _external=True),
+    }
+    if id_token:
+        parametres["id_token_hint"] = id_token
+    return redirect(f"{fin_de_session}?{urlencode(parametres)}")

@@ -51,6 +51,7 @@ def keycloak():
             "issuer": EMETTEUR,
             "authorization_endpoint": f"{EMETTEUR}/protocol/openid-connect/auth",
             "token_endpoint": f"{EMETTEUR}/protocol/openid-connect/token",
+            "end_session_endpoint": f"{EMETTEUR}/protocol/openid-connect/logout",
             "jwks_uri": f"{EMETTEUR}/protocol/openid-connect/certs",
             "id_token_signing_alg_values_supported": ["RS256"],
         })
