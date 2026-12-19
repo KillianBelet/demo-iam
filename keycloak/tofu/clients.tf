@@ -50,3 +50,17 @@ resource "keycloak_openid_client_service_account_realm_role" "ci_deploiement" {
   service_account_user_id = keycloak_openid_client.ci_deploiement.service_account_user_id
   role                    = keycloak_role.role["deploiements-lancement"].name
 }
+
+# Groupes de l'utilisateur exposés dans la revendication « groups » (noms simples, sans chemin).
+resource "keycloak_openid_group_membership_protocol_mapper" "portail_groups" {
+  realm_id  = keycloak_realm.demo.id
+  client_id = keycloak_openid_client.portail.id
+  name      = "groups"
+
+  claim_name = "groups"
+  full_path  = false
+
+  add_to_id_token     = true
+  add_to_access_token = true
+  add_to_userinfo     = true
+}

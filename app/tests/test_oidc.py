@@ -170,8 +170,9 @@ def test_reponse_sans_jeton_d_identite_refusee(client, keycloak, connexion):
 
 # --- Retour d'information minimal sur la page d'accueil --------------------------------------
 
-def test_accueil_propose_la_connexion_puis_affiche_l_utilisateur(client, keycloak, connexion):
-    assert b"Se connecter" in client.get("/").data
+def test_accueil_redirige_vers_la_connexion_puis_affiche_l_utilisateur(client, keycloak, connexion):
+    reponse = client.get("/")
+    assert reponse.status_code == 302 and reponse.headers["Location"] == "/login"
     _, p = connexion()
     keycloak.jeton_identite = lambda n: keycloak.signer(keycloak.revendications(n))
     revenir(client, p)

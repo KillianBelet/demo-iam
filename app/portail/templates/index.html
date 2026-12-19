@@ -4,16 +4,65 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Portail interne</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 48rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    dl { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; }
+    dt { font-weight: 600; }
+    dd { margin: 0; }
+    code { background: #f2f2f2; padding: .1rem .3rem; border-radius: 3px; }
+    .grise { color: #767676; cursor: not-allowed; }
+  </style>
 </head>
 <body>
   <main>
     <h1>Portail interne</h1>
-    {% if utilisateur %}
-      <p>Connecté en tant que <strong>{{ utilisateur.preferred_username }}</strong>.</p>
+    <p>Connecté en tant que <strong>{{ identifiant }}</strong>.</p>
+
+    <h2>Qui êtes-vous pour le portail ?</h2>
+    <dl>
+      <dt>Nom</dt><dd>{{ nom }}</dd>
+      <dt>Identifiant</dt><dd>{{ identifiant }}</dd>
+      <dt>E-mail</dt><dd>{{ email or "—" }}</dd>
+    </dl>
+
+    <h2>Groupes</h2>
+    {% if groupes %}
+      <ul id="groupes">
+        {% for groupe in groupes %}<li><code>{{ groupe }}</code></li>{% endfor %}
+      </ul>
     {% else %}
-      <p>Vous n'êtes pas connecté. <a href="{{ url_for('auth.login') }}">Se connecter</a></p>
+      <p id="groupes">Aucun groupe dans le jeton.</p>
     {% endif %}
-    <p>Page provisoire : nom, groupes, rôles et déconnexion arrivent avec les tickets suivants.</p>
+
+    <h2>Rôles</h2>
+    {% if roles %}
+      <ul id="roles">
+        {% for role in roles %}<li><code>{{ role }}</code></li>{% endfor %}
+      </ul>
+    {% else %}
+      <p id="roles">Aucun rôle dans le jeton.</p>
+    {% endif %}
+
+    <h2>Revendications du jeton d'identité</h2>
+    <dl id="revendications">
+      {% for nom_revendication, valeur in revendications %}
+        <dt><code>{{ nom_revendication }}</code></dt><dd>{{ valeur }}</dd>
+      {% endfor %}
+    </dl>
+
+    <h2>Pages</h2>
+    <ul id="pages">
+      {% for page in pages %}
+        <li>
+          {% if page.accessible %}
+            <a href="{{ page.chemin }}">{{ page.titre }}</a>
+          {% else %}
+            <span class="grise" aria-disabled="true">{{ page.titre }}</span>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+    <p>Le grisé n'est qu'un affichage : chaque page refuse elle-même l'accès sans le bon rôle.</p>
   </main>
 </body>
 </html>
