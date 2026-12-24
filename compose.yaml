@@ -82,7 +82,7 @@ services:
     restart: unless-stopped
 
   vault:
-    image: hashicorp/vault:2.2.2
+    image: hashicorp/vault:2.2.3
     command: ["server"]
     environment:
       VAULT_ADDR: http://127.0.0.1:8200
