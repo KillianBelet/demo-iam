@@ -30,7 +30,7 @@ services:
     restart: unless-stopped
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.3
+    image: quay.io/keycloak/keycloak:26.8.4-2
     # Jalon 6 : passer à "start" avec un nom d'hôte et TLS.
     command: ["start-dev"]
     environment:
